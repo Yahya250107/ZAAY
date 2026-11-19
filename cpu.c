@@ -1,21 +1,26 @@
 #include <stddef.h>
+#include <stdbool.h>
 
 #include "cpu.h"
 
-struct interrupt cpu_execute(struct cpu *cpu, struct task *task){
-    struct interrupt in;
-    while (task->cpu_time > 0 && task->proc->execution_time >0){
-        task->cpu_time--;
-        task->proc->execution_time--;
-        cpu->cycle_count++;
-    }
-    if (task->proc->execution_time==0){
-        in.type=CPU_INTR_PEXIT;
-        in.data=&cpu->cycle_count;
+struct interrupt cpu_execute(struct cpu *cpu, struct task *task) {
+    struct interrupt intr;
+
+    while (true) {
+        if (task->proc->execution_time == 0) {
+            intr.type = CPU_INTR_PEXIT;
+            intr.data = (void *)&cpu->cycle_count;
+            break;
+        } else if (task->cpu_time == 0) {
+            intr.type = CPU_INTR_NONE;
+            intr.data = NULL;
+            break;
         }
-    else if (task->cpu_time==0 ){
-        in.type=CPU_INTR_NONE;
-        in.data = NULL;
+
+        cpu->cycle_count++;
+        task->proc->execution_time--;
+        task->cpu_time--;
     }
-    return in;
+
+    return intr;
 }
