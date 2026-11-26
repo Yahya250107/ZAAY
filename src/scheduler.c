@@ -25,7 +25,7 @@ struct task sched_sjf(struct process *procs, uint32_t nproc){
     struct task task ={NULL,0};
         int starting_index = -1;
         for (uint32_t i = 0; i < nproc ; i++){
-            if(procs[i].cycles !=0 ){
+            if(procs[i].execution_time !=0 ){
                 starting_index = i;
                 break;
             }
@@ -33,8 +33,8 @@ struct task sched_sjf(struct process *procs, uint32_t nproc){
     if(starting_index ==-1) return task;
         int shortest_index = starting_index;
         for (uint32_t i = 0; i<nproc; i++){
-            if (procs[i].cycles==0)continue;
-            if (procs[i].cycles < procs[shortest_index].cycles){
+            if (procs[i].execution_time==0)continue;
+            if (procs[i].execution_time < procs[shortest_index].execution_time){
                 shortest_index=i;
             }
         }
@@ -47,7 +47,7 @@ struct task sched_priority(struct process *procs, uint32_t nproc){
     struct task task ={NULL,0};
         int starting_index = -1;
         for (uint32_t i = 0; i < nproc ; i++){
-            if(procs[i].cycles !=0 ){
+            if(procs[i].execution_time !=0 ){
                 starting_index = i;
                 break;
             }
@@ -55,7 +55,7 @@ struct task sched_priority(struct process *procs, uint32_t nproc){
     if(starting_index ==-1) return task;
         int best_index = starting_index;
         for (uint32_t i = 0; i<nproc; i++){
-            if (procs[i].cycles==0)continue;
+            if (procs[i].execution_time==0)continue;
             if (procs[i].priority > procs[best_index].priority){
                 best_index=i;
             }
@@ -65,8 +65,8 @@ struct task sched_priority(struct process *procs, uint32_t nproc){
         procs[best_index].state = PROC_RUNNING;
     return task;
     }
-    }
-}
+    
+
 
 struct task sched_fetch_next_task(struct scheduler *sched, struct process *procs, uint32_t nproc) {
   (void)sched;

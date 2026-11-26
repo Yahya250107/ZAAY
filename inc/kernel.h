@@ -3,6 +3,8 @@
 
 #include <stdint.h>
 
+#include <stdbool.h>
+
 #include "cpu.h"
 
 #define CPU_PAGE_SIZE 256u
