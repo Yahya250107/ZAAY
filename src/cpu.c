@@ -52,7 +52,7 @@ bool cpu_phys_write(struct cpu *cpu, uint32_t pa, const void *data,
   return true;
 }
 
-void cpu_tlb_flush_pid(struct cpu *cpu, uint32_t pid) {
+void cpu_tlb_flush(struct cpu *cpu, uint32_t pid) {
   struct cpu_private *priv = cpu->_private;
 
   for (uint32_t i = 0; i < MAX_TLB; i++) {
