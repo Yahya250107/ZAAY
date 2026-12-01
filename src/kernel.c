@@ -21,7 +21,7 @@ bool create_process(struct cpu *cpu, struct process *proc, uint32_t pid, uint32_
   proc->state = PROC_WAITING;
   proc->pt_root = pfn * CPU_PAGE_SIZE;
 
-  cpu_tlb_flush_pid(cpu, pid);
+  cpu_tlb_flush(cpu, pid);
 
   for (uint32_t vpn = 0; vpn < CPU_PAGE_COUNT; vpn++) {
     uint32_t pte = 0;
