@@ -6,7 +6,7 @@
 #include "scheduler.h"
 #include "user.h"
 
-#define MAX_NUM_PROCS 1u
+#define MAX_NUM_PROCS 5u
 #define PROC_PAGES 1u
 
 int main(void) {
