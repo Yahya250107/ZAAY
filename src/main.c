@@ -33,7 +33,7 @@ int main(void) {
   }
 
   while (1) {
-    struct task task = sched_fetch_next_task(&sched, procs, MAX_NUM_PROCS);
+    struct task task = sched_fetch_next_task(&sched, procs, sizeof(procs)/sizeof(procs[0]));
 
     struct interrupt_ctx in;
 
