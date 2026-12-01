@@ -1,5 +1,5 @@
 
-CC = gcc
+CC = cc
 
 CFLAGS = -Wall -Wextra -Wpedantic -std=c11 -Iinc
 
