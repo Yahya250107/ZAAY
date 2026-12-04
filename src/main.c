@@ -8,6 +8,7 @@
 
 #define MAX_NUM_PROCS 5u
 #define PROC_PAGES 1u
+#define Q 4
 
 int main(void) {
   struct cpu cpu = {0};

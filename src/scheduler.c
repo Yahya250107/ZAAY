@@ -65,6 +65,20 @@ struct task sched_priority(struct process *procs, uint32_t nproc){
         procs[best_index].state = PROC_RUNNING;
     return task;
     }
+struct task sched_rr(struct process *procs, uint32_t nproc , int Q){
+    static uint32_t next=0;
+    strct task task={NULL,0};
+    for(uint32_t k = 0 ; k < nproc ; k++){
+        uint32_t i = (next + k)%nproc;
+        if (procs[i].state == PROC_FINISHED)continue;
+        task.proc=&procs[i];
+        task.cpu_time=Q;
+        procs[i].state= PROC_RUNNING;
+        next=(i+1)%mproc;
+        break;
+    }
+    return task;
+}
     
 
 
