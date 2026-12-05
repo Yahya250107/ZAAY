@@ -1,7 +1,7 @@
 
 CC = cc
 
-CFLAGS = -Wall -Wextra -Wpedantic -std=c11 -Iinc
+CFLAGS = -Wall -Wextra -Wpedantic -std=c11
 
 TARGET = bin/ebkernel
 
@@ -12,8 +12,6 @@ SOURCES = src/main.c \
           src/user.c
 
 OBJECTS = $(patsubst src/%.c,obj/%.o,$(SOURCES))
-
-HEADERS = $(wildcard inc/*.h) $(wildcard src/*.h)
 
 all: $(TARGET)
 
