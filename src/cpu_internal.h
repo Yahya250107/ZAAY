@@ -1,4 +1,3 @@
-
 #pragma once
 
 #include <stdint.h>
@@ -15,21 +14,21 @@
 #define PTE_PFN_MASK (0xffu << PTE_PFN_SHIFT)
 
 struct tlb_entry {
-  bool valid;
-  uint32_t tag;
-  uint32_t vpn;
-  uint32_t pte;
+    bool valid;
+    uint32_t tag;
+    uint32_t vpn;
+    uint32_t pte;
 };
 
 struct cpu_private {
-  uint8_t ram[CPU_RAM_SIZE];
+    uint8_t ram[CPU_RAM_SIZE];
 
-  bool page_used[CPU_PAGE_COUNT];
+    bool page_used[CPU_PAGE_COUNT];
 
-  struct process *proc;
+    struct process *proc;
 
-  struct tlb_entry tlb[MAX_TLB];
-  uint32_t tlb_next;
+    struct tlb_entry tlb[MAX_TLB];
+    uint32_t tlb_next;
 };
 
 bool cpu_alloc_pages(struct cpu *cpu, uint32_t page_count, uint32_t *pfn);

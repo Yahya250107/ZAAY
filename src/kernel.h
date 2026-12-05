@@ -1,4 +1,3 @@
-
 #pragma once
 
 #include <stdint.h>
@@ -30,7 +29,6 @@ struct process {
     struct cpu_regs saved_regs;
 
     struct interrupt_ctx (*code)(struct cpu *cpu);
-
 };
 
 struct task {
@@ -38,5 +36,9 @@ struct task {
     uint32_t cpu_time;
 };
 
-bool create_process(struct cpu *cpu, struct process *proc, uint32_t pid, uint32_t priority, uint32_t execution_time, struct interrupt_ctx (*code)(struct cpu *), uint32_t page_count);
-void syscall_handler(struct cpu *cpu, struct process *proc, struct interrupt_ctx in);
+bool create_process(struct cpu *cpu, struct process *proc, uint32_t pid,
+                    uint32_t priority, uint32_t execution_time,
+                    struct interrupt_ctx (*code)(struct cpu *),
+                    uint32_t page_count);
+void syscall_handler(struct cpu *cpu, struct process *proc,
+                     struct interrupt_ctx in);
