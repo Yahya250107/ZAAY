@@ -1,29 +1,28 @@
-
 CC = cc
 
 CFLAGS = -Wall -Wextra -Wpedantic -std=c11
 
-TARGET = bin/ebkernel
+SRCS = src/main.c \
+       src/cpu.c \
+       src/kernel.c \
+       src/scheduler.c \
+       src/user.c
 
-SOURCES = src/main.c \
-          src/cpu.c \
-          src/kernel.c \
-          src/scheduler.c \
-          src/user.c
+OBJS = $(patsubst src/%.c,build/%.o,$(SRCS))
 
-OBJECTS = $(patsubst src/%.c,obj/%.o,$(SOURCES))
+TARGET = build/ebkernel
 
 all: $(TARGET)
 
-$(TARGET): $(OBJECTS)
-	@mkdir -p bin
-	$(CC) $(OBJECTS) -o $(TARGET)
+$(TARGET): $(OBJS)
+	$(CC) $(OBJS) -o $(TARGET)
 
-obj/%.o: src/%.c
-	@mkdir -p obj
+build/%.o: src/%.c
+	@mkdir -p build
 	$(CC) $(CFLAGS) -c $< -o $@
 
 clean:
-	rm -f $(OBJECTS) $(TARGET)
+	rm -rf build
 
 .PHONY: all clean
+
