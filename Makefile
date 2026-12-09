@@ -24,6 +24,9 @@ build/%.o: src/%.c
 clean:
 	rm -rf build
 
+run: all
+	@$(TARGET)
+
 fmt:
 	clang-format -i --style="{BasedOnStyle: llvm, IndentWidth: 4}" src/*.c src/*.h
 
