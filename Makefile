@@ -4,9 +4,9 @@ CFLAGS = -Wall -Wextra -Wpedantic -std=c11
 
 SRCS = src/main.c \
        src/cpu.c \
-       src/kernel.c \
-       src/scheduler.c \
-       src/user.c
+       src/memory.c \
+       src/process.c \
+       src/scheduler.c
 
 OBJS = $(patsubst src/%.c,build/%.o,$(SRCS))
 
