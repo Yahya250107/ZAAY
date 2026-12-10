@@ -11,6 +11,7 @@ enum scheduler_algorithm {
 };
 
 struct task sched_fcfs(struct processes *procs);
+struct task sched_sjf(struct processes *procs);
 struct task sched_priority(struct processes *procs);
 struct task sched_round_robin(struct processes *procs);
 bool sched_alg_is_interruptable(enum scheduler_algorithm alg);

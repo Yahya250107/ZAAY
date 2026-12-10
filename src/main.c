@@ -6,9 +6,8 @@
 
 #include "cpu.h"
 #include "memory.h"
-#include "scheduler.h"
 #include "process.h"
-
+#include "scheduler.h"
 
 struct system {
     struct cpu cpu;
@@ -17,18 +16,46 @@ struct system {
 };
 
 void print_system_table(struct system *sys);
+enum scheduler_algorithm choix(void){
+    int choice = 0;
+    while( choice < 1 || choice > 4){
+        printf("and  what scheduler to use\n");
+        printf(" 1) for FCFS \n 2) for SJF \n 3) for priority \n 4) for round robin");
+        scanf("%i",&choice);
+    }
+        switch (choice){
+            case 1:return SCHED_ALG_FCFS;
+            case 2:return SCHED_ALG_SJF;
+            case 3:return SCHED_ALG_PRIORITY;
+            case 4:return SCHED_ALG_ROUND_ROBIN;
+        }
+}
+
+struct task pick (enum scheduler_algorithm alg , struct processes *procs){
+    switch(alg){
+        case SCHED_ALG_FCFS: return sched_fcfs(procs);
+        case SCHED_ALG_SJF:return sched_sjf(procs);
+        case SCHED_ALG_PRIORITY:return sched_priority(procs);
+        case SCHED_ALG_ROUND_ROBIN:return sched_round_robin(procs);
+    }
+}
 
 int main(void) {
-    int nproc = 3;
+    printf("WELCOME TO ESINOS >:3\n By ZAAY\n");
+    printf("please insert the number of processes needed\n");
+    int nproc;
+    scanf("%i",&nproc);
     int pagesz = 4;
     struct system sys = {0};
     srand(time(0));
     process_fill_random(&sys.procs, nproc);
     memory_fill_random(&sys.mem, VIRTUAL_SIZE / pagesz);
+    
+    enum scheduler_algorithm alg = choix();
 
     while (true) {
-        enum scheduler_algorithm alg = SCHED_ALG_PRIORITY;
-        struct task current_task = sched_priority(&sys.procs);
+
+        struct task current_task = pick(alg,&sys.procs);
 
         while (true) {
             print_system_table(&sys);
