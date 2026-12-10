@@ -1,13 +1,16 @@
 #include "memory.h"
 
 #include <stdlib.h>
+#include <stdio.h>
 
 int memory_translate(struct memory *mem, int logical) {
     int pagesz = VIRTUAL_SIZE / mem->page_table_len;
     int page = logical / pagesz;
     int offset = logical % pagesz;
     int frame = mem->page_table[page].frame;
-    // add tlb thing somewhere here i think
+    // only a lookup (used for printing), TLB is in memory_access()
+    if (frame < 0)
+        return -1;
 
     int physical = frame * pagesz + offset;
     return physical;
@@ -44,11 +47,50 @@ bool memory_is_frame_mapped(struct memory *mem, int frame) {
 void memory_fill_random(struct memory *mem, int page_table_len) {
     mem->page_table_len = page_table_len;
     for (int i = 0; i < mem->page_table_len; i++) {
-        int frame = rand() % (page_table_len * 2);
-        while (memory_is_frame_mapped(mem, frame)) {
-            frame = rand() % (page_table_len * 2);
-        }
-        mem->page_table[i].frame = frame;
+        mem->page_table[i].frame = -1; // loaded on first access
         mem->page_table[i].used = false;
     }
+    for (int i = 0; i < MAX_NUM_TLB_ENTRIES; i++) {
+        mem->tlb[i].page = -1;
+        mem->tlb[i].frame = -1;
+    }
 }
+
+// put a page in RAM, evicting the one with the oldest stamp if RAM is full
+static void page_load(struct memory *mem, int page) {
+    int frame;
+    if (mem->resident < NUM_RESIDENT_FRAMES) {
+        do {
+            frame = rand() % MAX_NUM_FRAMES;
+        } while (memory_is_frame_mapped(mem, frame));
+        mem->resident++;
+    } else {
+        int victim = -1;
+        for (int i = 0; i < mem->page_table_len; i++) {
+            if (mem->page_table[i].frame >= 0 &&
+                (victim < 0 ||
+                 mem->page_table[i].stamp < mem->page_table[victim].stamp))
+                victim = i;
+        }
+        frame = mem->page_table[victim].frame;
+        mem->page_table[victim].frame = -1;
+        for (int i = 0; i < MAX_NUM_TLB_ENTRIES; i++) {
+            if (mem->tlb[i].page == victim) {
+                mem->tlb[i].page = -1;
+                mem->tlb[i].frame = -1;
+            }
+        }
+    }
+    mem->page_table[page].frame = frame;
+}
+
+void memory_access(struct memory *mem, int logical) {
+    int page = logical / (VIRTUAL_SIZE / mem->page_table_len);
+    bool hit = false;
+    bool fault = mem->page_table[page].frame < 0;
+    for (int i = 0; i < MAX_NUM_TLB_ENTRIES; i++) {
+        if (mem->tlb[i].page == page)
+            hit = true;
+    }
+
+    mem->accesses++;
