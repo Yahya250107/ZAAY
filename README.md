@@ -1,9 +1,9 @@
 This project is a simulation of a mini kernel shows how a few core OS pieces fit together:
-- a process scheduler using sjf fcfs priority and round robin algorithms
-
-- a memory management system using paging, physical and virtual address translation ,  FIFO / LRU / Optimal , TLB and EAT
-
-- all that usable thought a simple user interface
+- CPU scheduling: FCFS, SJF, Priority, and Round Robin.
+- Memory management: paging, address translation, FIFO/LRU page replacement, and TLB.
+- Effective Access Time (EAT) calculation.
+- Optimal page replacement demonstration.
+- Inode-based mini file system backed by the filesystem.disk disk-image file.
 
   ## Project layout
  
@@ -23,7 +23,7 @@ This project is a simulation of a mini kernel shows how a few core OS pieces fit
     ├── scheduler.c      
     └── user.c           
 ```
- 
+
 ## Build and run
 
 ```
