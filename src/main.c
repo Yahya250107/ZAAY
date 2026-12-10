@@ -13,6 +13,7 @@ struct system {
     struct cpu cpu;
     struct memory mem;
     struct processes procs;
+    enum scheduler_algorithm alg;
 };
 
 void print_system_table(struct system *sys);
@@ -29,6 +30,22 @@ enum scheduler_algorithm choix(void){
             case 3:return SCHED_ALG_PRIORITY;
             case 4:return SCHED_ALG_ROUND_ROBIN;
         }
+}
+void sched_running(enum scheduler_algorithm alg){
+    switch(alg){
+        case SCHED_ALG_FCFS:
+            printf("scheduler : FCFS\n");
+            break;
+        case SCHED_ALG_SJF:
+            printf("scheduler : sjf\n");
+            break;
+        case SCHED_ALG_PRIORITY:
+            printf("scheduler : priority\n");
+            break;
+        case SCHED_ALG_ROUND_ROBIN:
+            printf("scheduler : round robin\n");
+            break;
+    }
 }
 
 struct task pick (enum scheduler_algorithm alg , struct processes *procs){
@@ -52,6 +69,7 @@ int main(void) {
     memory_fill_random(&sys.mem, VIRTUAL_SIZE / pagesz);
     
     enum scheduler_algorithm alg = choix();
+    sys.alg=alg;
 
     while (true) {
 
@@ -109,6 +127,7 @@ void print_system_table(struct system *sys) {
     // Assume that windows doesn't exist.
     printf("\e[1;1H\e[2J");
     printf("cpu clock: %i\n", sys->cpu.clock);
+    sched_running(sys->alg);
 
     printf("processes:\n");
     printf(" ---------------------------------------------------------------- "
