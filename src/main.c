@@ -352,6 +352,10 @@ static void run_scheduler_demo(void) {
 int main(void) {
     int choice = -1;
 
+    setvbuf(stdin, NULL, _IONBF, 0);
+    setvbuf(stdout, NULL, _IONBF, 0);
+    setvbuf(stderr, NULL, _IONBF, 0);
+
     while (choice != 0) {
         printf("\nMain menu\n");
         printf("1) Full operating system simulation\n");
