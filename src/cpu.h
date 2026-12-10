@@ -1,8 +1,7 @@
 #pragma once
 
-#include "process.h"
 #include "memory.h"
-
+#include "process.h"
 
 struct task {
     struct process *proc;

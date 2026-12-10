@@ -29,4 +29,3 @@ bool memory_allocate(struct memory *mem, int logical);
 void memory_free(struct memory *mem, int logical);
 void memory_fill_random(struct memory *mem, int page_table_len);
 bool memory_is_frame_mapped(struct memory *mem, int frame);
-

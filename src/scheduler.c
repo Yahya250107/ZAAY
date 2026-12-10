@@ -4,7 +4,6 @@
 #include <stdbool.h>
 #include <stddef.h>
 
-
 struct task sched_fcfs(struct processes *procs) {
     struct task t = {.proc = NULL, .duration = 0};
 

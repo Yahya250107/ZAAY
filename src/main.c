@@ -6,9 +6,8 @@
 
 #include "cpu.h"
 #include "memory.h"
-#include "scheduler.h"
 #include "process.h"
-
+#include "scheduler.h"
 
 struct system {
     struct cpu cpu;
