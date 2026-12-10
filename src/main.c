@@ -142,7 +142,6 @@ static int run_os_simulation(void) {
 
             printf("Press Enter to continue...");
             getchar();
-            getchar();
 
             for (int i = 0; i < sys.procs.list_len; i++) {
                 if (sys.procs.list[i].state == PROC_ARRIVED ||
