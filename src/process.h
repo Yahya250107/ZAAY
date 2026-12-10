@@ -12,8 +12,9 @@ enum process_state {
     PROC_WAITING = 2,
     PROC_RUNNING = 3,
     PROC_ALLOCED = 4,
-    PROC_FINISHED = 5,
-    PROC_KILLED = 6,
+    PROC_ACCESSED = 5,
+    PROC_FINISHED = 6,
+    PROC_KILLED = 7,
 };
 
 struct process {
@@ -23,6 +24,7 @@ struct process {
     int execution_time;
     int allocation_time;
     int allocation_address;
+    int memory_access_time;
     enum process_state state;
     bool murder;
 };

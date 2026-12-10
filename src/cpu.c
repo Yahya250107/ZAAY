@@ -50,8 +50,15 @@ struct interrupt cpu_execute(struct cpu *cpu, struct processes *procs,
             t->proc->allocation_time--;
         }
 
-        if (t->proc->allocation_time < 0)
-            memory_access(mem, t->proc->allocation_address);
+        if (t->proc->memory_access_time == 0) {
+            t->proc->memory_access_time = -1;
+            intr.type = CPU_INTR_ACCESS;
+            intr.data0 = (void *)mem;
+            intr.data1 = (void *)t->proc;
+            return intr;
+        } else if (t->proc->memory_access_time > 0) {
+            t->proc->memory_access_time--;
+        }
 
         cpu->gantt[cpu->clock] = t->proc->pid;
         cpu->clock++;
@@ -108,7 +115,6 @@ void interrupt_handler(struct interrupt *intr) {
         current_proc->state = PROC_WAITING;
         process_queue_rol(procs);
     } else if (intr->type == CPU_INTR_ALLOC) {
-        // TODO: Use procs for Optimal
         struct memory *mem = (struct memory *)intr->data1;
         struct process *current_proc = (struct process *)intr->data2;
 
@@ -116,5 +122,11 @@ void interrupt_handler(struct interrupt *intr) {
         bool success = memory_allocate(mem, current_proc->allocation_address);
         if (!success)
             current_proc->murder = true;
+    } else if (intr->type == CPU_INTR_ACCESS) {
+        struct memory *mem = (struct memory *)intr->data0;
+        struct process *current_proc = (struct process *)intr->data1;
+
+        current_proc->state = PROC_ACCESSED;
+        memory_access(mem, current_proc->allocation_address);
     }
 }

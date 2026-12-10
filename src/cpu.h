@@ -20,6 +20,7 @@ enum interrupt_type {
     CPU_INTR_PARRIVED,
     CPU_INTR_PEXIT,
     CPU_INTR_ALLOC,
+    CPU_INTR_ACCESS,
 };
 
 struct interrupt {

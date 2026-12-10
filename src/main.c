@@ -146,7 +146,8 @@ static int run_os_simulation(void) {
             for (int i = 0; i < sys.procs.list_len; i++) {
                 if (sys.procs.list[i].state == PROC_ARRIVED ||
                     sys.procs.list[i].state == PROC_RUNNING ||
-                    sys.procs.list[i].state == PROC_ALLOCED) {
+                    sys.procs.list[i].state == PROC_ALLOCED ||
+                    sys.procs.list[i].state == PROC_ACCESSED) {
                     sys.procs.list[i].state = PROC_WAITING;
                 }
             }
@@ -410,29 +411,30 @@ void print_system_table(struct system *sys) {
     sched_running(sys->alg);
 
     printf("\nProcesses:\n");
-    printf(" ---------------------------------------------------------------- "
+    printf(" ------------------------------------------------------------------------------ "
            "     -------------------- \n");
-    printf("| pid | priority | arrival (T) | alloc (T) | exec (T) |  state   |");
+    printf("| pid | priority | arrival (T) | alloc (T) | maccess (T) | exec (T) |  state   |");
     printf("    | logical | physical |\n");
 
     for (int i = 0; i < sys->procs.list_len; i++) {
-        printf(" ---------------------------------------------------------------- "
+        bool translate = sys->procs.list[i].memory_access_time == -1;
+        printf(" ------------------------------------------------------------------------------ "
                "     -------------------- \n");
 
-        printf("|  %i  |    %02i    |      %02i     |    %02i     |    %02i    | "
+        printf("|  %i  |    %02i    |      %02i     |    %02i     |      %02i     |    %02i    | "
                "%-8s |    |    %02i   |    %02i    |\n",
                sys->procs.list[i].pid,
                sys->procs.list[i].priority,
                sys->procs.list[i].arrival_time,
                sys->procs.list[i].allocation_time,
+               sys->procs.list[i].memory_access_time,
                sys->procs.list[i].execution_time,
                process_state_strings[sys->procs.list[i].state],
                sys->procs.list[i].allocation_address,
-               memory_translate(&sys->mem,
-                                sys->procs.list[i].allocation_address));
+               translate ? memory_translate(&sys->mem, sys->procs.list[i].allocation_address) : -1);
     }
 
-    printf(" ---------------------------------------------------------------- "
+    printf(" ------------------------------------------------------------------------------ "
            "     -------------------- \n");
 
     printf("\nQueue:");
