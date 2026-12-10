@@ -2,7 +2,6 @@
 
 #include <stdbool.h>
 
-
 #define QUANTUM 4
 #define MAX_NUM_PROCS 8u
 
