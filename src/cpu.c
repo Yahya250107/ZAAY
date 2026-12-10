@@ -109,7 +109,6 @@ void interrupt_handler(struct interrupt *intr) {
         process_queue_rol(procs);
     } else if (intr->type == CPU_INTR_ALLOC) {
         // TODO: Use procs for Optimal
-        struct processes *procs = (struct processes *)intr->data0;
         struct memory *mem = (struct memory *)intr->data1;
         struct process *current_proc = (struct process *)intr->data2;
 

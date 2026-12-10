@@ -94,3 +94,104 @@ int fs_write(struct mini_fs *fs, const char *name, const char *data) {
         if (block == FS_BLOCK_COUNT) return 0;
         inode->blocks[j] = block;
     }
+
+    FILE *disk = fopen(fs->disk_path, "r+b");
+    if (!disk) return 0;
+    for (int j = 0; j < needed; j++) {
+        char buffer[FS_BLOCK_SIZE] = {0};
+        int offset = j * FS_BLOCK_SIZE;
+        int chunk = len - offset;
+        if (chunk > FS_BLOCK_SIZE) chunk = FS_BLOCK_SIZE;
+        memcpy(buffer, data + offset, (size_t)chunk);
+        if (fseek(disk, data_offset(inode->blocks[j]), SEEK_SET) != 0 ||
+            fwrite(buffer, 1, sizeof(buffer), disk) != sizeof(buffer)) {
+            fclose(disk);
+            return 0;
+        }
+    }
+    fclose(disk);
+    inode->size = len;
+    return save_inodes(fs);
+}
+
+int fs_read(struct mini_fs *fs, const char *name, char *out, int out_size) {
+    int index = find_inode(fs, name);
+    if (index < 0 || !out || out_size <= 0) return 0;
+    struct fs_inode *inode = &fs->inodes[index];
+    if (inode->size + 1 > out_size) return 0;
+
+    FILE *disk = fopen(fs->disk_path, "rb");
+    if (!disk) return 0;
+    int copied = 0;
+    for (int j = 0; j < FS_BLOCKS_PER_FILE && copied < inode->size; j++) {
+        char buffer[FS_BLOCK_SIZE];
+        if (inode->blocks[j] < 0) break;
+        if (fseek(disk, data_offset(inode->blocks[j]), SEEK_SET) != 0 ||
+            fread(buffer, 1, sizeof(buffer), disk) != sizeof(buffer)) {
+            fclose(disk);
+            return 0;
+        }
+        int chunk = inode->size - copied;
+        if (chunk > FS_BLOCK_SIZE) chunk = FS_BLOCK_SIZE;
+        memcpy(out + copied, buffer, (size_t)chunk);
+        copied += chunk;
+    }
+    fclose(disk);
+    out[copied] = '\0';
+    return copied == inode->size;
+}
+
+int fs_delete(struct mini_fs *fs, const char *name) {
+    int index = find_inode(fs, name);
+    if (index < 0) return 0;
+    memset(&fs->inodes[index], 0, sizeof(fs->inodes[index]));
+    return save_inodes(fs);
+}
+
+void fs_list(struct mini_fs *fs) {
+    printf("\nInodes / files:\n");
+    for (int i = 0; i < FS_MAX_FILES; i++) {
+        struct fs_inode *inode = &fs->inodes[i];
+        if (!inode->used) continue;
+        printf("inode %d | %-20s | %d bytes | blocks:", i, inode->name, inode->size);
+        for (int j = 0; j < FS_BLOCKS_PER_FILE; j++)
+            if (inode->blocks[j] >= 0) printf(" %d", inode->blocks[j]);
+        printf("\n");
+    }
+}
+
+void fs_demo_menu(void) {
+    struct mini_fs fs;
+    if (!fs_init(&fs, "filesystem.disk")) {
+        printf("Could not open filesystem.disk\n");
+        return;
+    }
+
+    char name[FS_NAME_SIZE], data[FS_BLOCK_SIZE * FS_BLOCKS_PER_FILE + 1];
+    char output[FS_BLOCK_SIZE * FS_BLOCKS_PER_FILE + 1];
+    int choice = -1;
+    while (choice != 0) {
+        printf("\n=== Mini File System (Inodes) ===\n");
+        printf("Disk: filesystem.disk (%d blocks of %d bytes)\n",
+               FS_BLOCK_COUNT, FS_BLOCK_SIZE);
+        printf("1) Create file  2) Write  3) Read  4) List  5) Delete  0) Back\n> ");
+        if (scanf("%d", &choice) != 1) { int c; while ((c = getchar()) != '\n' && c != EOF) {} choice = -1; continue; }
+        if (choice == 1) {
+            printf("Name: "); scanf("%23s", name);
+            printf("%s\n", fs_create(&fs, name) ? "File created (inode allocated)." : "Could not create file.");
+        } else if (choice == 2) {
+            printf("Name: "); scanf("%23s", name);
+            printf("Content (no spaces): "); scanf("%256s", data);
+            printf("%s\n", fs_write(&fs, name, data) ? "Data written to disk." : "Could not write data.");
+        } else if (choice == 3) {
+            printf("Name: "); scanf("%23s", name);
+            if (fs_read(&fs, name, output, sizeof(output))) printf("Content: %s\n", output);
+            else printf("Could not read file (missing file or buffer too small).\n");
+        } else if (choice == 4) {
+            fs_list(&fs);
+        } else if (choice == 5) {
+            printf("Name: "); scanf("%23s", name);
+            printf("%s\n", fs_delete(&fs, name) ? "File deleted; inode released." : "File not found.");
+        }
+    }
+}

@@ -94,3 +94,76 @@ void memory_access(struct memory *mem, int logical) {
     }
 
     mem->accesses++;
+    if (hit) {
+        mem->hits++;
+    } else {
+        if (fault) {
+            mem->faults++;
+            page_load(mem, page);
+        }
+        // TLB replacement is FIFO, empty entries are filled first
+        int slot = mem->tlb_next;
+        for (int i = 0; i < MAX_NUM_TLB_ENTRIES; i++) {
+            if (mem->tlb[i].page < 0)
+                slot = i;
+        }
+        if (slot == mem->tlb_next)
+            mem->tlb_next = (mem->tlb_next + 1) % MAX_NUM_TLB_ENTRIES;
+        mem->tlb[slot].page = page;
+        mem->tlb[slot].frame = mem->page_table[page].frame;
+    }
+
+    // FIFO stamps only on load, LRU on every access
+    if (fault || mem->lru)
+        mem->page_table[page].stamp = ++mem->time;
+}
+
+
+// Demonstration of Optimal: evict the page whose next use is farthest away.
+void memory_optimal_demo(void) {
+    const int refs[] = {0, 1, 2, 3, 0, 1, 4, 0, 1, 2, 3, 4};
+    const int count = (int)(sizeof(refs) / sizeof(refs[0]));
+    int frames[3] = {-1, -1, -1};
+    int faults = 0;
+
+    printf("\n=== Optimal page replacement ===\n");
+    printf("Reference string: ");
+    for (int i = 0; i < count; i++) printf("%d ", refs[i]);
+    printf("\n\n");
+
+    for (int i = 0; i < count; i++) {
+        int slot = -1;
+        for (int j = 0; j < 3; j++) {
+            if (frames[j] == refs[i]) {
+                slot = j;
+                break;
+            }
+            if (frames[j] == -1 && slot == -1) slot = j;
+        }
+
+        bool fault = slot < 0 || frames[slot] != refs[i];
+        if (fault) {
+            faults++;
+            if (slot < 0) {
+                int victim = -1, farthest = -1;
+                for (int j = 0; j < 3; j++) {
+                    int next = count + 1;
+                    for (int k = i + 1; k < count; k++) {
+                        if (refs[k] == frames[j]) { next = k; break; }
+                    }
+                    if (next > farthest) { farthest = next; victim = j; }
+                }
+                slot = victim;
+            }
+            frames[slot] = refs[i];
+        }
+
+        printf("Page %d: %s | frames: ", refs[i], fault ? "FAULT" : "hit  ");
+        for (int j = 0; j < 3; j++) {
+            if (frames[j] < 0) printf("[ - ] ");
+            else printf("[%2d] ", frames[j]);
+        }
+        printf("\n");
+    }
+    printf("\nTotal page faults (Optimal): %d / %d\n", faults, count);
+}

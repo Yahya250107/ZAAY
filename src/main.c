@@ -31,6 +31,7 @@ enum scheduler_algorithm choix(void){
             case 3:return SCHED_ALG_PRIORITY;
             case 4:return SCHED_ALG_ROUND_ROBIN;
         }
+    return SCHED_ALG_FCFS;
 }
 void sched_running(enum scheduler_algorithm alg){
     switch(alg){
@@ -56,6 +57,7 @@ struct task pick (enum scheduler_algorithm alg , struct processes *procs){
         case SCHED_ALG_PRIORITY:return sched_priority(procs);
         case SCHED_ALG_ROUND_ROBIN:return sched_round_robin(procs);
     }
+    return (struct task){.proc = NULL, .duration = 0};
 }
 
 static void print_gantt(const struct cpu *cpu) {
@@ -309,24 +311,26 @@ static void run_scheduler_demo(void) {
 
         printf("%s order: ", names[a]);
 
-        if (algorithms[a] == SCHED_ALG_FCFS ||
-            algorithms[a] == SCHED_ALG_ROUND_ROBIN) {
-
-            for (int i = 0; i < 4; i++) {
-                task = algorithms[a] == SCHED_ALG_FCFS
-                           ? sched_fcfs(&procs)
-                           : sched_round_robin(&procs);
-
-                if (!task.proc)
-                    break;
-
+        if (algorithms[a] == SCHED_ALG_FCFS) {
+            while (procs.queue_len > 0) {
+                task = sched_fcfs(&procs);
                 printf("P%d(%d) ", task.proc->pid, task.duration);
-                process_queue_rol(&procs);
+                process_queue_shl(&procs);
             }
-
-            if (algorithms[a] == SCHED_ALG_ROUND_ROBIN)
-                printf("[quantum=%d]", QUANTUM);
-
+        } else if (algorithms[a] == SCHED_ALG_ROUND_ROBIN) {
+            while (procs.queue_len > 0) {
+                task = sched_round_robin(&procs);
+                int slice = task.duration;
+                if (slice > task.proc->execution_time)
+                    slice = task.proc->execution_time;
+                printf("P%d(%d) ", task.proc->pid, slice);
+                task.proc->execution_time -= slice;
+                if (task.proc->execution_time == 0)
+                    process_queue_shl(&procs);
+                else
+                    process_queue_rol(&procs);
+            }
+            printf("[quantum=%d]", QUANTUM);
         } else {
             for (int i = 0; i < 4; i++) {
                 task = algorithms[a] == SCHED_ALG_SJF
@@ -402,7 +406,7 @@ int main(void) {
 }
 
 void print_system_table(struct system *sys) {
-    printf("\e[1;1H\e[2J");
+    printf("\033[1;1H\033[2J");
     printf("CPU clock: %i\n", sys->cpu.clock);
     sched_running(sys->alg);
 

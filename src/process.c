@@ -3,6 +3,10 @@
 
 #include <stdlib.h>
 
+const char *const process_state_strings[] = {
+    "NOSTATE", "ARRIVED", "WAITING", "RUNNING", "ALLOCED", "FINISHED", "KILLED"
+};
+
 void process_queue_add(struct processes *procs, struct process *addend) {
     procs->queue_len++;
     procs->queue[procs->queue_len - 1] = addend;

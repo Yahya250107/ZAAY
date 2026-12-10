@@ -5,9 +5,7 @@
 #define QUANTUM 4
 #define MAX_NUM_PROCS 8u
 
-static const char *process_state_strings[] = {"NOSTATE", "ARRIVED", "WAITING",
-                                              "RUNNING", "ALLOCED", "FINISHED",
-                                              "KILLED"};
+extern const char *const process_state_strings[];
 enum process_state {
     PROC_NOSTATE = 0,
     PROC_ARRIVED = 1,
