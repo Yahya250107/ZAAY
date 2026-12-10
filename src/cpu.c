@@ -50,6 +50,10 @@ struct interrupt cpu_execute(struct cpu *cpu, struct processes *procs,
             t->proc->allocation_time--;
         }
 
+        if (t->proc->allocation_time < 0)
+            memory_access(mem, t->proc->allocation_address);
+
+        cpu->gantt[cpu->clock] = t->proc->pid;
         cpu->clock++;
         t->duration--;
         t->proc->execution_time--;
@@ -77,6 +81,7 @@ struct interrupt cpu_idle(struct cpu *cpu, struct processes *procs) {
                 procs->list[i].arrival_time--;
         }
 
+        cpu->gantt[cpu->clock] = -1;
         cpu->clock++;
     }
 }
