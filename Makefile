@@ -6,7 +6,8 @@ SRCS = src/main.c \
        src/cpu.c \
        src/memory.c \
        src/process.c \
-       src/scheduler.c
+       src/scheduler.c \
+       src/fs.c
 
 OBJS = $(patsubst src/%.c,build/%.o,$(SRCS))
 
@@ -31,4 +32,3 @@ fmt:
 	clang-format -i --style="{BasedOnStyle: llvm, IndentWidth: 4}" src/*.c src/*.h
 
 .PHONY: all clean fmt
-
