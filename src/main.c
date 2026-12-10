@@ -360,7 +360,6 @@ int main(void) {
         printf("4) Effective Access Time (EAT) demonstration\n");
         printf("5) Paging demonstration\n");
         printf("6) CPU scheduler demonstration\n");
-        printf("7) Optimal page replacement demonstration\n");
         printf("0) Exit\n");
         printf("> ");
 
@@ -389,9 +388,6 @@ int main(void) {
             break;
         case 6:
             run_scheduler_demo();
-            break;
-        case 7:
-            memory_optimal_demo();
             break;
         case 0:
             printf("Exiting the simulator.\n");
