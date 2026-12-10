@@ -8,8 +8,11 @@ struct task {
     int duration;
 };
 
+#define GANTT_MAX 128 // enough for MAX_NUM_PROCS processes
+
 struct cpu {
     int clock;
+    int gantt[GANTT_MAX]; // pid that ran at each tick, -1 = idle
 };
 
 enum interrupt_type {
