@@ -11,11 +11,11 @@ This project is a simulation of a mini kernel shows how a few core OS pieces fit
 .
 ├── Makefile
 ├── src/
-│   ├── cpu.h            
-│   ├── fs.h  
-│   ├── memory.h        
-│   ├── process.h      
-│   └── schedular.h           
+    ├── cpu.h            
+    ├── fs.h  
+    ├── memory.h        
+    ├── process.h      
+    └── schedular.h           
     ├── main.c           
     ├── cpu.c            
     ├── cpu.c         
@@ -27,13 +27,11 @@ This project is a simulation of a mini kernel shows how a few core OS pieces fit
 ## Build and run
 
 ```
-make clean run //on the project folder
+make clean run #on the project folder
 ```
 
 ## Usage
-you'll get greated with this UI where you
-
-can choose from the various options below
+you'll get greeted with this UI where you can choose from the various options below
 
 ```
 Main menu
@@ -50,7 +48,7 @@ Main menu
 option 1 does a full OS simulation where you choose :
 - how many processes
 - what scheduling algorithm to use 
-- what page replacement algorithme
+- what page replacement algorithm
 
 then it shows this interface for example
 
@@ -90,7 +88,7 @@ Page table:                  TLB:
 
 Press Enter to continue...
 ```
-where clicking enter gets you through the different cycles of the cpu 
+where pressing enter gets you through the different cycles of the cpu 
 
 and at the end a Gantt diagrame
 
