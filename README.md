@@ -98,7 +98,7 @@ gantt chart:
 0      2     11     20     26     33
 ```
 
-then option 2 is the file system with functions like creating , writing , reading , listing files
+then option 2 is the file system with functions like creating , writing , reading , listing and deleting files
 
 using this easy to use interface
 
